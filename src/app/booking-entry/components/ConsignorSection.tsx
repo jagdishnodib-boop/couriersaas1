@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { UseFormReturn } from 'react-hook-form/dist/types';
+import { useForm, UseFormReturn } from 'react-hook-form';
 import { BookingFormData } from './BookingEntryForm';
 import { AlertCircle, User, ChevronDown, ChevronUp, Search } from 'lucide-react';
 

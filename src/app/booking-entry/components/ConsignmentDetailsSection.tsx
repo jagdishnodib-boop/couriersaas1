@@ -1,22 +1,13 @@
 'use client';
 
 import React, { useState } from 'react';
-import { UseFormReturn } from 'react-hook-form';
+import { type UseFormReturn } from 'react-hook-form';
 
 import { BookingFormData } from './BookingEntryForm';
 import { AlertCircle, Package, ChevronDown, ChevronUp, RefreshCw } from 'lucide-react';
 
 interface Props {
   form: UseFormReturn<BookingFormData>;
-}
-
-function generateAWB(branch: string = 'MUM'): string {
-  const date = new Date();
-  const dd = String(date.getDate()).padStart(2, '0');
-  const mm = String(date.getMonth() + 1).padStart(2, '0');
-  const yy = date.getFullYear();
-  const seq = String(Math.floor(100 + (date.getSeconds() % 900))).padStart(4, '0');
-  return `AWB-${branch}-${yy}${mm}${dd}-${seq}`;
 }
 
 const serviceTypes = [
@@ -32,8 +23,12 @@ export default function ConsignmentDetailsSection({ form }: Props) {
   const selectedService = watch('serviceType');
 
   const handleRegenerateAWB = () => {
-    setValue('awbNumber', generateAWB());
-    // toast handled in parent
+    const date = new Date();
+    const dd = String(date.getDate()).padStart(2, '0');
+    const mm = String(date.getMonth() + 1).padStart(2, '0');
+    const yy = date.getFullYear();
+    const seq = String(Math.floor(100 + (date.getSeconds() % 900))).padStart(4, '0');
+    setValue('awbNumber', `AWB-MUM-${yy}${mm}${dd}-${seq}`);
   };
 
   return (

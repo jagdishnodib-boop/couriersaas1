@@ -23,7 +23,7 @@ interface CustomTooltipProps {
 function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   if (!active || !payload || payload.length === 0) return null;
   return (
-    <div className="bg-card borderborder-border rounded-xl shadow-elevated px-4 py-3 min-w-[180px]">
+    <div className="bg-card border border-border rounded-xl shadow-elevated px-4 py-3 min-w-[180px]">
       <p className="text-xs font-semibold text-muted-foreground mb-2">{label}</p>
       {payload.map((entry) => (
         <div key={`bptt-${entry.name}`} className="flex items-center justify-between gap-4 mb-1">
