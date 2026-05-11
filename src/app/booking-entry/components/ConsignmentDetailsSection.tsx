@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { UseFormReturn } from 'react-hook-form';
-import { FieldValues } from 'react-hook-form';
+
 import { BookingFormData } from './BookingEntryForm';
 import { AlertCircle, Package, ChevronDown, ChevronUp, RefreshCw } from 'lucide-react';
 
