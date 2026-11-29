@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { UseFormReturn } from 'react-hook-form/dist/types';
+import { useForm, UseFormReturn } from 'react-hook-form';
 import { BookingFormData } from './BookingEntryForm';
 import { AlertCircle, User, ChevronDown, ChevronUp, Search } from 'lucide-react';
 
@@ -42,12 +42,12 @@ export default function ConsignorSection({ form }: Props) {
 
   return (
     <div className="card-base overflow-hidden">
-      <button
-        type="button"
-        onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-center justify-between px-5 py-4 hover:bg-muted/30 transition-colors"
-      >
-        <div className="flex items-center gap-3">
+      <div className="w-full flex items-center justify-between px-5 py-4 hover:bg-muted/30 transition-colors">
+        <button
+          type="button"
+          onClick={() => setExpanded(!expanded)}
+          className="flex items-center gap-3 flex-1 text-left"
+        >
           <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center">
             <User size={16} className="text-primary" />
           </div>
@@ -55,7 +55,7 @@ export default function ConsignorSection({ form }: Props) {
             <p className="text-sm font-semibold text-foreground">Consignor Details</p>
             <p className="text-xs text-muted-foreground">Sender / shipper information</p>
           </div>
-        </div>
+        </button>
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -65,9 +65,15 @@ export default function ConsignorSection({ form }: Props) {
             <Search size={13} />
             Frequent
           </button>
-          {expanded ? <ChevronUp size={18} className="text-muted-foreground" /> : <ChevronDown size={18} className="text-muted-foreground" />}
+          <button
+            type="button"
+            onClick={() => setExpanded(!expanded)}
+            className="p-1"
+          >
+            {expanded ? <ChevronUp size={18} className="text-muted-foreground" /> : <ChevronDown size={18} className="text-muted-foreground" />}
+          </button>
         </div>
-      </button>
+      </div>
 
       {/* Frequent Consignors Quick Select */}
       {showFrequent && (

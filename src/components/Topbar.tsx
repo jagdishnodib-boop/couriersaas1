@@ -2,6 +2,9 @@
 
 import React, { useState } from 'react';
 import { Menu, Search, Bell, ChevronDown, Settings, LogOut, User, Building2 } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 
 interface TopbarProps {
   onMobileMenuOpen: () => void;
@@ -12,6 +15,26 @@ interface TopbarProps {
 export default function Topbar({ onMobileMenuOpen, pageTitle, breadcrumb }: TopbarProps) {
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const { user, signOut } = useAuth();
+  const router = useRouter();
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      router.push('/sign-up-login-screen');
+    } catch {
+      toast.error('Failed to sign out. Please try again.');
+    }
+  };
+
+  const displayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'User';
+  const displayEmail = user?.email || '';
+  const initials = displayName
+    .split(' ')
+    .map((n: string) => n[0])
+    .join('')
+    .toUpperCase()
+    .slice(0, 2);
 
   const notifications = [
     { id: 'notif-1', type: 'warning', message: '7 consignments pending POD upload', time: '5m ago' },
@@ -106,11 +129,11 @@ export default function Topbar({ onMobileMenuOpen, pageTitle, breadcrumb }: Topb
           className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-muted transition-colors"
         >
           <div className="w-7 h-7 rounded-full gradient-primary flex items-center justify-center">
-            <span className="text-white text-xs font-bold">RA</span>
+            <span className="text-white text-xs font-bold">{initials}</span>
           </div>
           <div className="hidden md:block text-left">
-            <p className="text-xs font-semibold text-foreground leading-tight">Rahul Agarwal</p>
-            <p className="text-2xs text-muted-foreground">Branch Manager</p>
+            <p className="text-xs font-semibold text-foreground leading-tight">{displayName}</p>
+            <p className="text-2xs text-muted-foreground truncate max-w-[120px]">{displayEmail}</p>
           </div>
           <ChevronDown size={14} className="text-muted-foreground hidden md:block" />
         </button>
@@ -118,9 +141,8 @@ export default function Topbar({ onMobileMenuOpen, pageTitle, breadcrumb }: Topb
         {profileOpen && (
           <div className="absolute right-0 top-full mt-2 w-52 bg-card border border-border rounded-xl shadow-modal z-50 scale-in">
             <div className="px-4 py-3 border-b border-border">
-              <p className="text-xs font-semibold text-foreground">Rahul Agarwal</p>
-              <p className="text-2xs text-muted-foreground">rahul@bluedart.in</p>
-              <span className="badge-status bg-blue-100 text-blue-700 mt-1">Branch Manager</span>
+              <p className="text-xs font-semibold text-foreground">{displayName}</p>
+              <p className="text-2xs text-muted-foreground truncate">{displayEmail}</p>
             </div>
             <div className="py-1">
               {[
@@ -138,7 +160,10 @@ export default function Topbar({ onMobileMenuOpen, pageTitle, breadcrumb }: Topb
               ))}
             </div>
             <div className="border-t border-border py-1">
-              <button className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors">
+              <button
+                onClick={handleSignOut}
+                className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors"
+              >
                 <LogOut size={15} />
                 Sign Out
               </button>

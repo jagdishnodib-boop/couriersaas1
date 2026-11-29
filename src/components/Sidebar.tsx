@@ -2,11 +2,11 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Package, PackagePlus, Receipt, TrendingDown, Users, Building2, Bell, Settings, ChevronLeft, ChevronRight, Truck, Camera, CreditCard, BarChart3, ShieldCheck, LogOut, X,  } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { LayoutDashboard, Package, PackagePlus, Receipt, TrendingDown, Users, Building2, Bell, Settings, ChevronLeft, ChevronRight, Truck, Camera, CreditCard, BarChart3, ShieldCheck, LogOut, X } from 'lucide-react';
 import AppLogo from '@/components/ui/AppLogo';
-import Icon from '@/components/ui/AppIcon';
-
+import { useAuth } from '@/contexts/AuthContext';
+import { toast } from 'sonner';
 
 interface NavItem {
   id: string;
@@ -44,6 +44,25 @@ interface SidebarProps {
 export default function Sidebar({ mobileOpen, onMobileClose }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, signOut } = useAuth();
+
+  const displayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'User';
+  const initials = displayName
+    .split(' ')
+    .map((n: string) => n[0])
+    .join('')
+    .toUpperCase()
+    .slice(0, 2);
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      router.push('/sign-up-login-screen');
+    } catch {
+      toast.error('Failed to sign out. Please try again.');
+    }
+  };
 
   const isActive = (href: string) => {
     if (href === '/') return pathname === '/';
@@ -126,7 +145,7 @@ export default function Sidebar({ mobileOpen, onMobileClose }: SidebarProps) {
               )}
               {collapsed && <div className="mx-3 my-1.5 h-px bg-border" />}
               {groupItems.map((item) => {
-                const Icon = item.icon;
+                const NavIcon = item.icon;
                 const active = isActive(item.href);
                 return (
                   <Link
@@ -137,7 +156,7 @@ export default function Sidebar({ mobileOpen, onMobileClose }: SidebarProps) {
                       ${active ? 'nav-item-active' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}
                     title={collapsed ? item.label : undefined}
                   >
-                    <Icon
+                    <NavIcon
                       size={18}
                       className={`flex-shrink-0 ${active ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'}`}
                     />
@@ -167,13 +186,14 @@ export default function Sidebar({ mobileOpen, onMobileClose }: SidebarProps) {
         {!collapsed ? (
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center flex-shrink-0">
-              <span className="text-white text-xs font-bold">RA</span>
+              <span className="text-white text-xs font-bold">{initials}</span>
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-semibold text-foreground truncate">Rahul Agarwal</p>
-              <p className="text-2xs text-muted-foreground truncate">Branch Manager</p>
+              <p className="text-xs font-semibold text-foreground truncate">{displayName}</p>
+              <p className="text-2xs text-muted-foreground truncate">{user?.email || ''}</p>
             </div>
             <button
+              onClick={handleSignOut}
               className="p-1.5 rounded-md hover:bg-red-50 text-muted-foreground hover:text-red-600 transition-colors"
               title="Sign out"
             >
@@ -182,7 +202,7 @@ export default function Sidebar({ mobileOpen, onMobileClose }: SidebarProps) {
           </div>
         ) : (
           <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center">
-            <span className="text-white text-xs font-bold">RA</span>
+            <span className="text-white text-xs font-bold">{initials}</span>
           </div>
         )}
       </div>

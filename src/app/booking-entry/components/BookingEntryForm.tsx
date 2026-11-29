@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import ConsignorSection from './ConsignorSection';
@@ -70,35 +70,66 @@ function generateAWB(branch: string = 'MUM'): string {
   return `AWB-${branch}-${yy}${mm}${dd}-${seq}`;
 }
 
+const staticDefaults: Omit<BookingFormData, 'awbNumber' | 'bookingDate'> = {
+  serviceType: 'express',
+  priority: 'normal',
+  remarks: '',
+  consignorName: '',
+  consignorGst: '',
+  consignorPhone: '',
+  consignorEmail: '',
+  consignorAddress: '',
+  consignorCity: '',
+  consignorState: '',
+  consignorPincode: '',
+  consigneeName: '',
+  consigneePhone: '',
+  consigneeEmail: '',
+  consigneeAddress: '',
+  consigneeCity: '',
+  consigneeState: '',
+  consigneePincode: '',
+  destinationBranch: '',
+  pieces: 1,
+  actualWeight: 0,
+  length: 0,
+  breadth: 0,
+  height: 0,
+  commodityType: '',
+  declaredValue: 0,
+  packingType: 'box',
+  isFragile: false,
+  specialInstructions: '',
+  paymentMode: 'paid',
+  freightCharge: 0,
+  fuelSurcharge: 0,
+  codAmount: 0,
+  insuranceCharge: 0,
+  gstRate: '18',
+  discount: 0,
+};
+
 export default function BookingEntryForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [lastAWB, setLastAWB] = useState('');
+  const [mounted, setMounted] = useState(false);
 
   const form = useForm<BookingFormData>({
     mode: 'onBlur',
     defaultValues: {
-      awbNumber: generateAWB(),
-      bookingDate: new Date().toISOString().split('T')[0],
-      serviceType: 'express',
-      priority: 'normal',
-      pieces: 1,
-      actualWeight: 0,
-      length: 0,
-      breadth: 0,
-      height: 0,
-      declaredValue: 0,
-      paymentMode: 'paid',
-      freightCharge: 0,
-      fuelSurcharge: 0,
-      codAmount: 0,
-      insuranceCharge: 0,
-      gstRate: '18',
-      discount: 0,
-      isFragile: false,
-      packingType: 'box',
+      ...staticDefaults,
+      awbNumber: '',
+      bookingDate: '',
     },
   });
+
+  // Set date-dependent defaults only on client after mount to avoid hydration mismatch
+  useEffect(() => {
+    setMounted(true);
+    form.setValue('awbNumber', generateAWB());
+    form.setValue('bookingDate', new Date().toISOString().split('T')[0]);
+  }, []);
 
   const watchedValues = form.watch();
 
@@ -114,28 +145,20 @@ export default function BookingEntryForm() {
 
   const handleNewBooking = () => {
     form.reset({
+      ...staticDefaults,
       awbNumber: generateAWB(),
       bookingDate: new Date().toISOString().split('T')[0],
-      serviceType: 'express',
-      priority: 'normal',
-      pieces: 1,
-      actualWeight: 0,
-      length: 0,
-      breadth: 0,
-      height: 0,
-      declaredValue: 0,
-      paymentMode: 'paid',
-      freightCharge: 0,
-      fuelSurcharge: 0,
-      codAmount: 0,
-      insuranceCharge: 0,
-      gstRate: '18',
-      discount: 0,
-      isFragile: false,
-      packingType: 'box',
     });
     setSubmitted(false);
   };
+
+  if (!mounted) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   if (submitted) {
     return (

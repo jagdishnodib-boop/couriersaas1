@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { FieldValues, UseFormReturn } from 'react-hook-form';
+import { UseFormReturn } from 'react-hook-form';
 import { BookingFormData } from './BookingEntryForm';
 import { AlertCircle, Box, ChevronDown, ChevronUp } from 'lucide-react';
 
